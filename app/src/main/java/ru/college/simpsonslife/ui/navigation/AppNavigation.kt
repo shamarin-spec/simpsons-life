@@ -88,6 +88,7 @@ fun AppNavigation(
                 onOpenCharacter = { id -> navController.navigate(Screen.Character.createRoute(id)) },
                 onOpenCasino = { navController.navigate(Screen.Casino.route) },
                 onOpenBank = { navController.navigate(Screen.Bank.route) },
+                onOpenPlant = { id -> navController.navigate(Screen.Plant.createRoute(id)) },
                 onLogout = toLogin
             )
         }

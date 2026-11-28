@@ -37,6 +37,18 @@ val SimAction.title: Int
         SimAction.PLAY -> R.string.action_play
         SimAction.WORK -> R.string.action_work
         SimAction.SCHOOL -> R.string.action_school
+        SimAction.COOK -> R.string.action_cook
+        SimAction.HAIR -> R.string.action_hair
+        SimAction.CLEAN -> R.string.action_clean
+        SimAction.BOWLING -> R.string.action_bowling
+        SimAction.SKATE -> R.string.action_skate
+        SimAction.PRANK -> R.string.action_prank
+        SimAction.LEMONADE -> R.string.action_lemonade
+        SimAction.HOMEWORK -> R.string.action_homework
+        SimAction.SAX -> R.string.action_sax
+        SimAction.BOOK -> R.string.action_book
+        SimAction.PACIFIER -> R.string.action_pacifier
+        SimAction.STORY -> R.string.action_story
     }
 
 @get:StringRes
@@ -49,6 +61,18 @@ val SimAction.resultMessage: Int
         SimAction.PLAY -> R.string.result_play
         SimAction.WORK -> R.string.result_work
         SimAction.SCHOOL -> R.string.result_school
+        SimAction.COOK -> R.string.result_cook
+        SimAction.HAIR -> R.string.result_hair
+        SimAction.CLEAN -> R.string.result_clean
+        SimAction.BOWLING -> R.string.result_bowling
+        SimAction.SKATE -> R.string.result_skate
+        SimAction.PRANK -> R.string.result_prank
+        SimAction.LEMONADE -> R.string.result_lemonade
+        SimAction.HOMEWORK -> R.string.result_homework
+        SimAction.SAX -> R.string.result_sax
+        SimAction.BOOK -> R.string.result_book
+        SimAction.PACIFIER -> R.string.result_pacifier
+        SimAction.STORY -> R.string.result_story
     }
 
 // Текст предупреждения о самой «горящей» потребности (или null)

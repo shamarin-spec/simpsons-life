@@ -12,7 +12,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.alpha
+import kotlinx.coroutines.launch
+import ru.college.simpsonslife.data.model.SimAction
+import ru.college.simpsonslife.data.model.title
+import ru.college.simpsonslife.ui.house.HouseScene
+import ru.college.simpsonslife.ui.house.HouseView
+import ru.college.simpsonslife.ui.theme.SimpsonsYellowLight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -77,10 +88,11 @@ fun FamilyScreen(
     onOpenCharacter: (Long) -> Unit,
     onOpenCasino: () -> Unit,
     onOpenBank: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onOpenPlant: (Long) -> Unit = {}
 ) {
     val viewModel = appViewModel {
-        FamilyViewModel(it.gameRepository, it.gameClock, it.authRepository)
+        FamilyViewModel(it.gameRepository, it.gameClock, it.authRepository, it.audio)
     }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -96,6 +108,14 @@ fun FamilyScreen(
     var showStudentDialog by rememberSaveable { mutableStateOf(false) }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var characterToDelete by remember { mutableStateOf<CharacterDto?>(null) }
+
+    // Дом в 2D: сцена с жителями живёт, пока открыт экран
+    var showHouse by rememberSaveable { mutableStateOf(true) }
+    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val selected = characters.firstOrNull { it.id == selectedId }
+    val uiScope = rememberCoroutineScope()
+    val scene = remember { HouseScene(uiScope) }
+    LaunchedEffect(characters.map { it.id }) { scene.sync(characters.map { it.id }) }
 
     Scaffold(
         containerColor = Cream,
@@ -145,6 +165,51 @@ fun FamilyScreen(
                     isPaused = isPaused,
                     onTogglePause = viewModel::togglePause
                 )
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = showHouse, onClick = { showHouse = true }, label = { Text(stringResource(R.string.view_house)) })
+                    FilterChip(selected = !showHouse, onClick = { showHouse = false }, label = { Text(stringResource(R.string.view_list)) })
+                }
+            }
+            if (showHouse) {
+                item {
+                    HouseView(
+                        scene = scene,
+                        characters = characters,
+                        selectedId = selected?.id,
+                        onSelect = { selectedId = if (selectedId == it) null else it }
+                    )
+                }
+                item {
+                    val current = selected
+                    if (current == null) {
+                        Text(
+                            text = stringResource(R.string.house_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        SelectedResidentPanel(
+                            character = current,
+                            busy = scene.walkers[current.id]?.busy == true,
+                            onAction = { action ->
+                                val walker = scene.walkers[current.id]
+                                if (walker?.busy == true) {
+                                    uiScope.launch { snackbarHostState.showSnackbar(context.getString(R.string.house_busy, current.name)) }
+                                } else if (action == SimAction.WORK) {
+                                    scene.perform(current.id, action, current.age, onArrive = { true }, onLeftHouse = { onOpenPlant(current.id) })
+                                } else {
+                                    scene.perform(current.id, action, current.age, onArrive = { viewModel.perform(current.id, action) })
+                                }
+                            },
+                            onDetails = { onOpenCharacter(current.id) }
+                        )
+                    }
+                }
+                return@LazyColumn
             }
             if (characters.isEmpty()) {
                 item {
@@ -259,6 +324,69 @@ private fun HouseholdCard(family: FamilyDto?, alerts: Int, isPaused: Boolean, on
                 )
                 FilledTonalButton(onClick = onTogglePause) {
                     Text(stringResource(if (isPaused) R.string.btn_resume else R.string.btn_pause))
+                }
+            }
+        }
+    }
+}
+
+// Панель выбранного в доме жителя: потребности и его занятия
+@Composable
+private fun SelectedResidentPanel(character: CharacterDto, busy: Boolean, onAction: (SimAction) -> Unit, onDetails: () -> Unit) {
+    val role = Role.fromName(character.role)
+    val warning = character.urgentWarning
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CharacterAvatar(role = role, size = 44.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("${character.name} ${character.mood.emoji}", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        roleAndAgeText(role, character.age),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = onDetails) { Text(stringResource(R.string.house_details)) }
+            }
+            if (warning != null) {
+                Text("⚠ " + stringResource(warning), style = MaterialTheme.typography.labelLarge, color = NeedBad)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MiniNeedBar(NeedIcons.HUNGER, character.hunger, Modifier.weight(1f))
+                MiniNeedBar(NeedIcons.ENERGY, character.energy, Modifier.weight(1f))
+                MiniNeedBar(NeedIcons.JOY, character.joy, Modifier.weight(1f))
+                MiniNeedBar(NeedIcons.HYGIENE, character.hygiene, Modifier.weight(1f))
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(SimAction.entries.filter { it.isAvailableFor(character.age, role) }) { action ->
+                    Card(
+                        modifier = Modifier
+                            .width(84.dp)
+                            .alpha(if (busy) 0.5f else 1f)
+                            .clickable(onClick = { onAction(action) }),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = SimpsonsYellowLight)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(action.emoji, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                stringResource(action.title),
+                                style = MaterialTheme.typography.labelSmall,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+                        }
+                    }
                 }
             }
         }

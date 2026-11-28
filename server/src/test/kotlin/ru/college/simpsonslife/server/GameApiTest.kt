@@ -57,6 +57,14 @@ class GameApiTest : ServerTestBase() {
         assertEquals(ActionResult.SUCCESS, work.result)
         assertEquals(380, work.state.family!!.money)
 
+        // Занятия по ролям: готовит только мама, на скейте — только сын, это проверяет сервер
+        assertEquals(ActionResult.NOT_ALLOWED, client.act(p.token, s.id("Гомер"), SimAction.COOK).result)
+        assertEquals(ActionResult.NOT_ALLOWED, client.act(p.token, s.id("Лиза"), SimAction.SKATE).result)
+        assertEquals(ActionResult.SUCCESS, client.act(p.token, s.id("Мардж"), SimAction.COOK).result)
+        val lemonade = client.act(p.token, s.id("Барт"), SimAction.LEMONADE)
+        assertEquals(ActionResult.SUCCESS, lemonade.result)
+        assertEquals(380 - 15 + 20, lemonade.state.family!!.money) // ужин -15, лимонад +25-5
+
         db.transaction { update("UPDATE families SET money = 5 WHERE user_id = ?", p.user.id) }
         assertEquals(ActionResult.NOT_ENOUGH_MONEY, client.act(p.token, s.id("Лиза"), SimAction.EAT).result)
     }

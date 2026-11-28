@@ -131,7 +131,7 @@ fun CharacterScreen(characterId: Long, onBack: () -> Unit, onOpenPlant: () -> Un
                 NeedsCard(current)
                 Text(text = stringResource(R.string.actions_title), style = MaterialTheme.typography.titleLarge)
                 // Смена на АЭС — миниигра на отдельном экране, остальные действия выполняются сразу
-                ActionsGrid(age = current.age, onAction = { action ->
+                ActionsGrid(age = current.age, role = Role.fromName(current.role), onAction = { action ->
                     if (action == SimAction.WORK) onOpenPlant() else viewModel.perform(action)
                 })
                 // Запас снизу, чтобы всплывающее сообщение не закрывало последнюю карточку
@@ -234,8 +234,8 @@ private fun NeedsCard(character: CharacterDto) {
 
 // Сетка доступных действий (2 колонки); набор зависит от возраста жителя
 @Composable
-private fun ActionsGrid(age: Int, onAction: (SimAction) -> Unit) {
-    val actions = SimAction.entries.filter { it.isAvailableFor(age) }
+private fun ActionsGrid(age: Int, role: Role, onAction: (SimAction) -> Unit) {
+    val actions = SimAction.entries.filter { it.isAvailableFor(age, role) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         actions.chunked(2).forEach { rowActions ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

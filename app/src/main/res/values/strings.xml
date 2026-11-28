@@ -129,9 +129,33 @@
     <string name="result_play">Было весело! 🧸</string>
     <string name="result_work">Смена окончена, зарплата получена 💵</string>
     <string name="result_school">Ещё один день в школе позади 📚</string>
+    <string name="action_cook">Приготовить ужин</string>
+    <string name="action_hair">Уложить причёску</string>
+    <string name="action_clean">Убраться в доме</string>
+    <string name="action_bowling">Сходить в боулинг</string>
+    <string name="action_skate">Кататься на скейте</string>
+    <string name="action_prank">Розыгрыш по телефону</string>
+    <string name="action_lemonade">Продавать лимонад</string>
+    <string name="action_homework">Сделать уроки</string>
+    <string name="action_sax">Играть на саксофоне</string>
+    <string name="action_book">Почитать книгу</string>
+    <string name="action_pacifier">Пососать соску</string>
+    <string name="action_story">Рассказать байку</string>
+    <string name="result_cook">Ужин готов — вкусно и дешевле пончиков 🍲</string>
+    <string name="result_hair">Причёска выше всяких похвал 💇</string>
+    <string name="result_clean">В доме чисто и пахнет свежестью 🧹</string>
+    <string name="result_bowling">Страйк! Вечер удался 🎳</string>
+    <string name="result_skate">Крутой трюк на скейте! 🛹</string>
+    <string name="result_prank">В баре снова ищут человека с нелепым именем 📞</string>
+    <string name="result_lemonade">Лимонад распродан, в копилке прибавилось 🍋</string>
+    <string name="result_homework">Уроки сделаны — завтра пятёрка 📝</string>
+    <string name="result_sax">Звучит джаз — соседи аплодируют 🎷</string>
+    <string name="result_book">Прочитана ещё одна глава 📖</string>
+    <string name="result_pacifier">Чмок-чмок… Малыш доволен 🍼</string>
+    <string name="result_story">«…и вот в девятьсот лохматом году…» — все заслушались 🗣️</string>
     <string name="result_no_money">Не хватает денег — нужно поработать</string>
     <string name="result_too_tired">Слишком устал — сначала поспать</string>
-    <string name="result_not_allowed">Это действие не подходит по возрасту</string>
+    <string name="result_not_allowed">Этому жителю такое занятие не подходит</string>
     <string name="result_not_found">Житель не найден</string>
 
     <!-- Диалоги -->
@@ -222,6 +246,17 @@
     <string name="casino_paytable">Таблица выплат</string>
     <string name="casino_paytable_row">%1$s%1$s%1$s — ×%2$d</string>
     <string name="casino_paytable_pair">Любая пара — ставка возвращается</string>
+    <!-- Дом в 2D -->
+    <string name="room_bath">Ванная</string>
+    <string name="room_bedroom">Спальня</string>
+    <string name="room_kids">Детская</string>
+    <string name="room_kitchen">Кухня</string>
+    <string name="room_living">Гостиная</string>
+    <string name="view_house">🏠 Дом</string>
+    <string name="view_list">📋 Список</string>
+    <string name="house_hint">Нажми на жителя, чтобы поручить ему дело</string>
+    <string name="house_details">Подробнее</string>
+    <string name="house_busy">%1$s занят(а) — подождите</string>
     <string name="cd_sound_off">Выключить звук</string>
     <string name="cd_sound_on">Включить звук</string>
 

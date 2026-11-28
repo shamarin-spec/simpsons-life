@@ -77,7 +77,7 @@ class GameService(
         val character = characterOf(user.id, characterId)
         val result = when {
             family == null || character == null -> ActionResult.NOT_FOUND
-            !action.isAvailableFor(character.age) -> ActionResult.NOT_ALLOWED
+            !action.isAvailableFor(character.age, Role.fromName(character.role)) -> ActionResult.NOT_ALLOWED
             character.energy < action.requiredEnergy -> ActionResult.TOO_TIRED
             family.money < action.cost -> ActionResult.NOT_ENOUGH_MONEY
             else -> {
@@ -148,7 +148,7 @@ class GameService(
     // Те же правила, что у действия WORK: возраст и бодрость проверяются и в начале, и в конце смены
     private fun shiftCheck(character: CharacterDto?): ShiftResult? = when {
         character == null -> ShiftResult.NOT_FOUND
-        !SimAction.WORK.isAvailableFor(character.age) -> ShiftResult.NOT_ALLOWED
+        !SimAction.WORK.isAvailableFor(character.age, Role.fromName(character.role)) -> ShiftResult.NOT_ALLOWED
         character.energy < SimAction.WORK.requiredEnergy -> ShiftResult.TOO_TIRED
         else -> null
     }

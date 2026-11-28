@@ -13,8 +13,13 @@ import kotlinx.coroutines.launch
 import ru.college.simpsonslife.R
 import ru.college.simpsonslife.api.CharacterDto
 import ru.college.simpsonslife.api.FamilyDto
+import ru.college.simpsonslife.audio.GameAudio
+import ru.college.simpsonslife.audio.Sfx
 import ru.college.simpsonslife.data.GameClock
+import ru.college.simpsonslife.data.model.ActionResult
 import ru.college.simpsonslife.data.model.Role
+import ru.college.simpsonslife.data.model.SimAction
+import ru.college.simpsonslife.data.model.resultMessage
 import ru.college.simpsonslife.data.repository.AuthRepository
 import ru.college.simpsonslife.data.repository.GameRepository
 
@@ -22,7 +27,8 @@ import ru.college.simpsonslife.data.repository.GameRepository
 class FamilyViewModel(
     private val repository: GameRepository,
     private val clock: GameClock,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val audio: GameAudio
 ) : ViewModel() {
 
     // Подтвердил ли администратор доступ к казино (обновляется с каждым тиком)
@@ -58,6 +64,30 @@ class FamilyViewModel(
         viewModelScope.launch {
             if (!repository.deleteCharacter(character.id)) _messages.emit(R.string.error_request)
         }
+    }
+
+    // Действие из дома: житель уже дошёл до места, теперь сервер решает, получилось ли
+    suspend fun perform(characterId: Long, action: SimAction): Boolean {
+        val result = repository.performAction(characterId, action)
+        audio.play(
+            when {
+                result != ActionResult.SUCCESS -> Sfx.MISS
+                action == SimAction.EAT -> Sfx.EAT
+                action.income > action.cost -> Sfx.COIN
+                else -> Sfx.POP
+            }
+        )
+        _messages.emit(
+            when (result) {
+                ActionResult.SUCCESS -> action.resultMessage
+                ActionResult.NOT_ENOUGH_MONEY -> R.string.result_no_money
+                ActionResult.TOO_TIRED -> R.string.result_too_tired
+                ActionResult.NOT_ALLOWED -> R.string.result_not_allowed
+                ActionResult.NOT_FOUND -> R.string.result_not_found
+                null -> R.string.error_request
+            }
+        )
+        return result == ActionResult.SUCCESS
     }
 
     fun logout() {
