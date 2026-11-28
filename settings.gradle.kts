@@ -21,7 +21,8 @@ rootProject.name = "SimpsonsLife"
 // app    — Android-клиент
 include(":shared", ":server")
 
-// При сборке сервера в Docker (Render) Android SDK нет — модуль приложения не подключаем
+// composeApp — общий интерфейс игры для Android и iOS (Compose Multiplatform)
+// При сборке сервера в Docker (Render) Android SDK нет — модули приложения не подключаем
 if (System.getenv("SERVER_ONLY") == null) {
-    include(":app")
+    include(":composeApp", ":app")
 }

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ru.college.simpsonslife.resources.*
 import ru.college.simpsonslife.data.ServerSettings
 import ru.college.simpsonslife.ui.auth.AuthViewModel
 import ru.college.simpsonslife.ui.navigation.Screen
@@ -15,21 +16,21 @@ class ValidationTest {
 
     @Test
     fun emptyFields_returnEmptyError() {
-        assertEquals(R.string.error_empty_fields, AuthViewModel.validate("", ""))
-        assertEquals(R.string.error_empty_fields, AuthViewModel.validate("a@b.ru", ""))
-        assertEquals(R.string.error_empty_fields, AuthViewModel.validate("   ", "123456"))
+        assertEquals(Res.string.error_empty_fields, AuthViewModel.validate("", ""))
+        assertEquals(Res.string.error_empty_fields, AuthViewModel.validate("a@b.ru", ""))
+        assertEquals(Res.string.error_empty_fields, AuthViewModel.validate("   ", "123456"))
     }
 
     @Test
     fun badEmail_returnEmailError() {
         listOf("homer", "homer@", "homer@mail", "@mail.ru", "ho mer@mail.ru", "homer@mail.r").forEach {
-            assertEquals("email=$it", R.string.error_invalid_email, AuthViewModel.validate(it, "123456"))
+            assertEquals("email=$it", Res.string.error_invalid_email, AuthViewModel.validate(it, "123456"))
         }
     }
 
     @Test
     fun shortPassword_returnPasswordError() {
-        assertEquals(R.string.error_short_password, AuthViewModel.validate("homer@mail.ru", "12345"))
+        assertEquals(Res.string.error_short_password, AuthViewModel.validate("homer@mail.ru", "12345"))
     }
 
     @Test
@@ -40,7 +41,7 @@ class ValidationTest {
 
     @Test
     fun tooLong_returnsError() {
-        assertEquals(R.string.error_too_long, AuthViewModel.validate("homer@mail.ru", "x".repeat(200)))
+        assertEquals(Res.string.error_too_long, AuthViewModel.validate("homer@mail.ru", "x".repeat(200)))
     }
 
     // В релизной сборке пароли уходят только по https

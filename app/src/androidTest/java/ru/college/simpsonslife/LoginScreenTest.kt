@@ -18,6 +18,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import ru.college.simpsonslife.resources.*
 import org.junit.runner.RunWith
 import ru.college.simpsonslife.ui.auth.LoginScreen
 import ru.college.simpsonslife.ui.theme.SimpsonsTheme
@@ -35,7 +39,7 @@ class LoginScreenTest {
     private val container get() = (context.applicationContext as SimpsonsApp).container
     private lateinit var server: MockWebServer
 
-    private fun str(id: Int) = context.getString(id)
+    private fun str(res: StringResource) = runBlocking { getString(res) }
 
     @Before
     fun startServer() {
@@ -56,11 +60,11 @@ class LoginScreenTest {
     }
 
     private fun fill(email: String, password: String) {
-        compose.onNodeWithText(str(R.string.field_email)).performTextInput(email)
-        compose.onNodeWithText(str(R.string.field_password)).performTextInput(password)
+        compose.onNodeWithText(str(Res.string.field_email)).performTextInput(email)
+        compose.onNodeWithText(str(Res.string.field_password)).performTextInput(password)
     }
 
-    private fun click(textRes: Int) = compose.onNodeWithText(str(textRes)).performScrollTo().performClick()
+    private fun click(textRes: StringResource) = compose.onNodeWithText(str(textRes)).performScrollTo().performClick()
 
     private fun waitForText(text: String) {
         compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
@@ -76,8 +80,8 @@ class LoginScreenTest {
     @Test
     fun emptyFields_showError_withoutRequest() {
         showLogin()
-        click(R.string.btn_login)
-        waitForText(str(R.string.error_empty_fields))
+        click(Res.string.btn_login)
+        waitForText(str(Res.string.error_empty_fields))
         assertEquals(0, server.requestCount)
     }
 
@@ -85,8 +89,8 @@ class LoginScreenTest {
     fun invalidEmail_showError() {
         showLogin()
         fill("homer@mail", "123456")
-        click(R.string.btn_login)
-        waitForText(str(R.string.error_invalid_email))
+        click(Res.string.btn_login)
+        waitForText(str(Res.string.error_invalid_email))
         assertEquals(0, server.requestCount)
     }
 
@@ -94,8 +98,8 @@ class LoginScreenTest {
     fun shortPassword_showError() {
         showLogin()
         fill("homer@mail.ru", "123")
-        click(R.string.btn_login)
-        waitForText(str(R.string.error_short_password))
+        click(Res.string.btn_login)
+        waitForText(str(Res.string.error_short_password))
     }
 
     @Test
@@ -103,8 +107,8 @@ class LoginScreenTest {
         server.enqueue(json(401, """{"code":"wrong_credentials"}"""))
         showLogin()
         fill("homer@mail.ru", "123456")
-        click(R.string.btn_login)
-        waitForText(str(R.string.error_wrong_credentials))
+        click(Res.string.btn_login)
+        waitForText(str(Res.string.error_wrong_credentials))
 
         // Пароль уходит только в теле POST-запроса, не в адресе
         val request = server.takeRequest(5, TimeUnit.SECONDS)!!
@@ -119,8 +123,8 @@ class LoginScreenTest {
         server.enqueue(json(429, """{"code":"locked","retryAfterSeconds":25}"""))
         showLogin()
         fill("homer@mail.ru", "123456")
-        click(R.string.btn_login)
-        waitForText(context.getString(R.string.error_locked, 25))
+        click(Res.string.btn_login)
+        waitForText(runBlocking { getString(Res.string.error_locked, 25) })
     }
 
     @Test
@@ -128,9 +132,9 @@ class LoginScreenTest {
         server.enqueue(json(200, authJson(isAdmin = false)))
         var result: Boolean? = null
         showLogin { result = it }
-        click(R.string.switch_to_register)
+        click(Res.string.switch_to_register)
         fill("homer@mail.ru", "123456")
-        click(R.string.btn_register)
+        click(Res.string.btn_register)
         compose.waitUntil(10_000) { result != null }
 
         assertEquals(false, result)
@@ -144,7 +148,7 @@ class LoginScreenTest {
         var result: Boolean? = null
         showLogin { result = it }
         fill("admin@springfield.ru", "secret-password")
-        click(R.string.btn_login)
+        click(Res.string.btn_login)
         compose.waitUntil(10_000) { result != null }
         assertEquals(true, result)
     }
@@ -154,7 +158,7 @@ class LoginScreenTest {
         server.shutdown()
         showLogin()
         fill("homer@mail.ru", "123456")
-        click(R.string.btn_login)
-        waitForText(str(R.string.error_network))
+        click(Res.string.btn_login)
+        waitForText(str(Res.string.error_network))
     }
 }

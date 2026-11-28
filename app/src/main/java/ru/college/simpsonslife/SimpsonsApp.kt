@@ -1,6 +1,7 @@
 package ru.college.simpsonslife
 
 import android.app.Application
+import ru.college.simpsonslife.platform.androidPlatform
 
 // Класс приложения: создаётся раньше всех Activity и хранит контейнер зависимостей
 class SimpsonsApp : Application() {
@@ -10,6 +11,6 @@ class SimpsonsApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        container = AppContainer(androidPlatform(this, BuildConfig.SERVER_URL, BuildConfig.DEBUG))
     }
 }

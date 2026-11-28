@@ -1,0 +1,48 @@
+# Описание Xcode-проекта для XcodeGen (проект генерируется на Mac командой `xcodegen generate`).
+# Приложение — тонкая обёртка на SwiftUI вокруг общего интерфейса из модуля composeApp (Kotlin).
+name: SimpsonsLife
+options:
+  bundleIdPrefix: ru.college
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  SimpsonsLife:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: "Симпсоны"
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "2"
+        UILaunchScreen: {}
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.college.simpsonslife
+        PRODUCT_NAME: SimpsonsLife
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ENABLE_BITCODE: NO
+        # Kotlin-фреймворк ComposeApp собирает Gradle (шаг ниже) в эту папку
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-framework"
+          - "ComposeApp"
+    preBuildScripts:
+      - name: Собрать Kotlin-фреймворк
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode

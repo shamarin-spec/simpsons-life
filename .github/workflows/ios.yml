@@ -1,0 +1,56 @@
+# Сборка iOS-версии на Mac в GitHub Actions.
+# Результат — неподписанный SimpsonsLife-unsigned.ipa (артефакт сборки). Подписать и поставить на iPhone
+# можно с Windows через Sideloadly / AltStore под своим Apple ID (бесплатная подпись — на 7 дней).
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios]
+    tags: ["v*"]
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Подготовка
+        run: |
+          chmod +x gradlew
+          # Сборке Kotlin/Native нужно больше памяти, чем по умолчанию
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> gradle.properties
+          brew install xcodegen
+
+      - name: Xcode-проект
+        run: cd iosApp && xcodegen generate
+
+      - name: Сборка (без подписи)
+        run: |
+          cd iosApp
+          xcodebuild -project SimpsonsLife.xcodeproj -scheme SimpsonsLife \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Упаковка в IPA
+        run: |
+          mkdir Payload
+          cp -R iosApp/build/Build/Products/Release-iphoneos/SimpsonsLife.app Payload/
+          zip -qry SimpsonsLife-unsigned.ipa Payload
+          ls -la SimpsonsLife-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimpsonsLife-ios
+          path: SimpsonsLife-unsigned.ipa
+          retention-days: 30

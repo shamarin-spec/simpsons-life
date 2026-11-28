@@ -14,3 +14,8 @@
 /captures
 .externalNativeBuild
 .cxx
+/composeApp/build
+# iOS: Xcode-проект генерируется XcodeGen из iosApp/project.yml, сборки — не в репозиторий
+/iosApp/build
+/iosApp/*.xcodeproj
+/iosApp/iosApp/Info.plist

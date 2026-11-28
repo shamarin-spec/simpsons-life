@@ -5,11 +5,8 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import ru.college.simpsonslife.ui.navigation.AppNavigation
-import ru.college.simpsonslife.ui.navigation.startRoute
-import ru.college.simpsonslife.ui.theme.SimpsonsTheme
 
-// Единственная Activity: запускает Compose-интерфейс и навигацию
+// Единственная Activity: показывает общий интерфейс игры (модуль composeApp)
 class MainActivity : ComponentActivity() {
 
     private val container: AppContainer
@@ -18,29 +15,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val session = container.sessionManager
-        // Если токен есть — экран Start проверит его на сервере (сеть не блокирует главный поток)
-        val start = startRoute(session.hasToken)
-        Log.d(TAG, "onCreate, стартовый экран: $start, сервер: ${container.serverSettings.baseUrl}")
-
-        setContent {
-            SimpsonsTheme {
-                AppNavigation(startDestination = start, sessionExpired = session.expired)
-            }
-        }
+        Log.d(TAG, "onCreate, сервер: ${container.serverSettings.baseUrl}")
+        setContent { App(container) }
     }
 
-    // Пока приложение свёрнуто, игровое время не идёт
+    // Пока приложение свёрнуто, игровое время не идёт и звук молчит
     override fun onStart() {
         super.onStart()
-        container.gameClock.isForeground = true
-        container.audio.setForeground(true)
+        container.setForeground(true)
     }
 
     override fun onStop() {
         super.onStop()
-        container.gameClock.isForeground = false
-        container.audio.setForeground(false)
+        container.setForeground(false)
     }
 
     companion object {
