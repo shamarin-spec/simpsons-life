@@ -52,6 +52,32 @@ class ConfigTest {
     }
 
     @Test
+    fun databaseUrl_acceptsWrappedValues() {
+        val expected = "jdbc:postgresql://ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+        listOf(
+            "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require",
+            "  'postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require'  ",
+            "\"postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require\"",
+            "psql 'postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require'",
+            "DATABASE_URL=postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+        ).forEach {
+            val c = DbConfig.fromUrl(it)
+            assertEquals(expected, c.jdbcUrl, it)
+            assertEquals("u", c.user)
+            assertEquals("p", c.password)
+        }
+    }
+
+    @Test
+    fun databaseUrl_garbage_failsWithoutLeakingValue() {
+        listOf("neondb", "postgresql://", "npg_secret123").forEach { value ->
+            val e = kotlin.runCatching { DbConfig.fromUrl(value) }.exceptionOrNull()
+            assertTrue(e is IllegalStateException, value)
+            assertFalse(e!!.message!!.contains("npg_secret123"))
+        }
+    }
+
+    @Test
     fun dockerWithoutDatabaseUrl_failsWithClearMessage() {
         val e = kotlin.runCatching { ServerConfig.fromEnv(mapOf("REQUIRE_DATABASE_URL" to "true", "DATABASE_URL" to " ")) }
             .exceptionOrNull()

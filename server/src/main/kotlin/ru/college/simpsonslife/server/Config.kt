@@ -53,9 +53,19 @@ data class DbConfig(val jdbcUrl: String, val user: String?, val password: String
         )
 
         // Принимает и JDBC-строку, и формат Neon/Render: postgresql://user:pass@host[:port]/db?sslmode=require
-        fun fromUrl(url: String): DbConfig {
-            if (url.startsWith("jdbc:")) return DbConfig(url, null, null)
-            val uri = URI(url.replaceFirst(Regex("^postgres(ql)?://"), "http://"))
+        // Значение может быть вставлено «как есть» из Neon: в кавычках, в виде psql '...'
+        // или целиком «DATABASE_URL=...» — берём из него только сам адрес postgresql://...
+        fun fromUrl(raw: String): DbConfig {
+            val value = raw.trim()
+            Regex("jdbc:postgresql://[^\\s'\"]+").find(value)?.let { return DbConfig(it.value, null, null) }
+            val url = Regex("postgres(?:ql)?://[^\\s'\"]+").find(value)?.value
+                ?: error("DATABASE_URL должен содержать строку вида postgresql://user:password@host/db?sslmode=require (Neon → Connect)")
+            val uri = try {
+                URI(url.replaceFirst(Regex("^postgres(ql)?://"), "http://"))
+            } catch (e: java.net.URISyntaxException) {
+                error("DATABASE_URL: не удалось разобрать адрес базы — скопируйте строку из Neon заново")
+            }
+            if (uri.host == null) error("DATABASE_URL: в строке нет адреса сервера базы (host) — скопируйте строку из Neon заново")
             val (user, password) = (uri.rawUserInfo ?: "").split(":", limit = 2)
                 .map { URLDecoder.decode(it, Charsets.UTF_8) }
                 .let { (it.getOrNull(0)?.ifBlank { null }) to it.getOrNull(1) }
