@@ -52,6 +52,13 @@ class ConfigTest {
     }
 
     @Test
+    fun dockerWithoutDatabaseUrl_failsWithClearMessage() {
+        val e = kotlin.runCatching { ServerConfig.fromEnv(mapOf("REQUIRE_DATABASE_URL" to "true", "DATABASE_URL" to " ")) }
+            .exceptionOrNull()
+        assertTrue(e is IllegalStateException && e.message!!.contains("DATABASE_URL"))
+    }
+
+    @Test
     fun neonPoolerUrl_disablesServerPreparedStatements() {
         val c = DbConfig.fromUrl("postgresql://u:p@ep-x-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require")
         assertEquals("jdbc:postgresql://ep-x-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&prepareThreshold=0", c.jdbcUrl)

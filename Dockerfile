@@ -19,6 +19,7 @@ WORKDIR /app
 RUN useradd --system --create-home simpsons
 COPY --from=build /src/server/build/install/server /app
 USER simpsons
-ENV TRUST_PROXY=true JAVA_OPTS="-Xmx300m"
+# REQUIRE_DATABASE_URL — без строки подключения Neon сервер не стартует (а не уходит в локальную H2)
+ENV TRUST_PROXY=true REQUIRE_DATABASE_URL=true JAVA_OPTS="-Xmx300m"
 EXPOSE 8080
 CMD ["/app/bin/server"]

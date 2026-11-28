@@ -21,8 +21,15 @@ data class ServerConfig(
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()): ServerConfig = ServerConfig(
             port = env["PORT"]?.toIntOrNull() ?: 8080,
-            db = env["DATABASE_URL"]?.takeIf { it.isNotBlank() }?.let(DbConfig::fromUrl)
-                ?: DbConfig.localH2("./data/simpsons_life"),
+            db = env["DATABASE_URL"]?.trim()?.takeIf { it.isNotBlank() }?.let(DbConfig::fromUrl)
+                ?: run {
+                    // В Docker-образе (Render) локальная H2 недопустима: данные пропали бы при перезапуске
+                    check(!env["REQUIRE_DATABASE_URL"].toBoolean()) {
+                        "Не задана переменная DATABASE_URL. В Render: сервис → Environment → " +
+                            "DATABASE_URL = строка подключения из Neon (postgresql://...)."
+                    }
+                    DbConfig.localH2("./data/simpsons_life")
+                },
             adminEmail = (env["ADMIN_EMAIL"]?.takeIf { it.isNotBlank() } ?: "admin@springfield.ru").trim().lowercase(),
             adminPassword = env["ADMIN_PASSWORD"]?.takeIf { it.isNotBlank() },
             trustProxy = env["TRUST_PROXY"].toBoolean()
