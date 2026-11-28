@@ -54,6 +54,7 @@ import ru.college.simpsonslife.data.model.Role
 import ru.college.simpsonslife.data.model.mood
 import ru.college.simpsonslife.data.model.urgentWarning
 import ru.college.simpsonslife.ui.appViewModel
+import ru.college.simpsonslife.ui.components.SoundToggle
 import ru.college.simpsonslife.ui.components.CharacterAvatar
 import ru.college.simpsonslife.ui.components.CharacterFormDialog
 import ru.college.simpsonslife.ui.components.ConfirmDialog
@@ -104,6 +105,7 @@ fun FamilyScreen(
                 title = { Text(family?.familyName ?: stringResource(R.string.app_name)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SimpsonsYellow),
                 actions = {
+                    SoundToggle()
                     // Банк доступен всем игрокам
                     IconButton(onClick = onOpenBank) {
                         Text(stringResource(R.string.bank_icon), style = MaterialTheme.typography.titleLarge)

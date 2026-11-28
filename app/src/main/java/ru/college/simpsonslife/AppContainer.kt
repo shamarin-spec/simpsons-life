@@ -1,6 +1,7 @@
 package ru.college.simpsonslife
 
 import android.content.Context
+import ru.college.simpsonslife.audio.GameAudio
 import ru.college.simpsonslife.data.GameClock
 import ru.college.simpsonslife.data.GameStore
 import ru.college.simpsonslife.data.ServerSettings
@@ -22,4 +23,5 @@ class AppContainer(context: Context) {
     val authRepository = AuthRepository(api, sessionManager, gameStore)
     val gameRepository = GameRepository(api, gameStore)
     val gameClock = GameClock(gameRepository)
+    val audio = GameAudio(appContext)
 }

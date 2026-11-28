@@ -34,11 +34,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         container.gameClock.isForeground = true
+        container.audio.setForeground(true)
     }
 
     override fun onStop() {
         super.onStop()
         container.gameClock.isForeground = false
+        container.audio.setForeground(false)
     }
 
     companion object {

@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import ru.college.simpsonslife.data.model.ActionResult
 import ru.college.simpsonslife.data.model.BankOperation
 import ru.college.simpsonslife.data.model.BankResult
+import ru.college.simpsonslife.data.model.ShiftResult
 import ru.college.simpsonslife.data.model.SimAction
 import ru.college.simpsonslife.data.model.SlotSymbol
 import ru.college.simpsonslife.data.model.SpinOutcome
@@ -98,6 +99,27 @@ data class BankRequest(val operation: BankOperation, val amount: Int)
 
 @Serializable
 data class BankResponse(val result: BankResult, val state: GameStateDto)
+
+// Миниигра на АЭС: начало смены — сервер выдаёт номер смены и перегревающиеся стержни по раундам
+@Serializable
+data class ShiftStartResponse(
+    val result: ShiftResult,
+    val shiftId: String? = null,
+    val targets: List<Int> = emptyList(),
+    val roundMs: Long = 0
+)
+
+// Конец смены: какой стержень нажат в каждом раунде (null — не успел)
+@Serializable
+data class ShiftFinishRequest(val shiftId: String, val taps: List<Int?>)
+
+@Serializable
+data class ShiftFinishResponse(
+    val result: ShiftResult,
+    val hits: Int = 0,
+    val pay: Int = 0,
+    val state: GameStateDto? = null
+)
 
 @Serializable
 data class SpinRequest(val bet: Int)

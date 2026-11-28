@@ -11,6 +11,9 @@ import ru.college.simpsonslife.api.CharacterDto
 import ru.college.simpsonslife.api.CharacterRequest
 import ru.college.simpsonslife.api.FamilyDto
 import ru.college.simpsonslife.api.GameStateDto
+import ru.college.simpsonslife.api.ShiftFinishRequest
+import ru.college.simpsonslife.api.ShiftFinishResponse
+import ru.college.simpsonslife.api.ShiftStartResponse
 import ru.college.simpsonslife.api.SpinRequest
 import ru.college.simpsonslife.api.SpinResponse
 import ru.college.simpsonslife.data.GameStore
@@ -54,6 +57,14 @@ class GameRepository(private val api: ApiClient, private val store: GameStore) {
     suspend fun bank(operation: BankOperation, amount: Int): BankResult? =
         requestRaw { api.post<BankRequest, BankResponse>("/api/bank", BankRequest(operation, amount)) }
             ?.also { store.update(it.state) }?.result
+
+    // Миниигра «Смена на АЭС»: сервер выдаёт стержни по раундам, а потом сам считает зарплату
+    suspend fun startShift(characterId: Long): ShiftStartResponse? =
+        requestRaw { api.post<String, ShiftStartResponse>("/api/characters/$characterId/shift/start", "") }
+
+    suspend fun finishShift(shiftId: String, taps: List<Int?>): ShiftFinishResponse? =
+        requestRaw { api.post<ShiftFinishRequest, ShiftFinishResponse>("/api/shift/finish", ShiftFinishRequest(shiftId, taps)) }
+            ?.also { r -> r.state?.let(store::update) }
 
     suspend fun spin(bet: Int): SpinResult? =
         requestRaw { api.post<SpinRequest, SpinResponse>("/api/casino/spin", SpinRequest(bet)) }

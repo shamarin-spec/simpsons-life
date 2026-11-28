@@ -71,8 +71,8 @@ import ru.college.simpsonslife.ui.theme.White
 // Экран жителя: потребности и действия, как в симуляторе жизни
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CharacterScreen(characterId: Long, onBack: () -> Unit) {
-    val viewModel = appViewModel { CharacterViewModel(characterId, it.gameRepository) }
+fun CharacterScreen(characterId: Long, onBack: () -> Unit, onOpenPlant: () -> Unit = {}) {
+    val viewModel = appViewModel { CharacterViewModel(characterId, it.gameRepository, it.audio) }
     val character by viewModel.character.collectAsState()
     val family by viewModel.family.collectAsState()
 
@@ -130,7 +130,10 @@ fun CharacterScreen(characterId: Long, onBack: () -> Unit) {
                 FamilyStatus(family)
                 NeedsCard(current)
                 Text(text = stringResource(R.string.actions_title), style = MaterialTheme.typography.titleLarge)
-                ActionsGrid(age = current.age, onAction = viewModel::perform)
+                // Смена на АЭС — миниигра на отдельном экране, остальные действия выполняются сразу
+                ActionsGrid(age = current.age, onAction = { action ->
+                    if (action == SimAction.WORK) onOpenPlant() else viewModel.perform(action)
+                })
                 // Запас снизу, чтобы всплывающее сообщение не закрывало последнюю карточку
                 Spacer(Modifier.height(72.dp))
             }

@@ -222,5 +222,28 @@
     <string name="casino_paytable">Таблица выплат</string>
     <string name="casino_paytable_row">%1$s%1$s%1$s — ×%2$d</string>
     <string name="casino_paytable_pair">Любая пара — ставка возвращается</string>
+    <string name="cd_sound_off">Выключить звук</string>
+    <string name="cd_sound_on">Включить звук</string>
+
+    <!-- Миниигра «Смена на АЭС» -->
+    <string name="plant_title">Смена на АЭС ☢️</string>
+    <string name="plant_worker">Работник: %1$s · ⚡ бодрость %2$d</string>
+    <string name="plant_rules">Стержни реактора перегреваются! Нажимай на стержень с огнём 🔥, пока не кончилось время раунда. Всего раундов: %1$d.</string>
+    <string name="plant_pay_rules">Ставка %1$d $ + %2$d $ за каждый охлаждённый стержень. Меньше %3$d — мистер Бёрнс заплатит половину.</string>
+    <string name="plant_start">Начать смену</string>
+    <string name="plant_get_ready">Гомер заступает на смену… Приготовься!</string>
+    <string name="plant_round">Раунд %1$d/%2$d</string>
+    <string name="plant_hits">❄️ %1$d</string>
+    <string name="plant_hint">Жми на 🔥 — серый ✖ значит мимо</string>
+    <string name="plant_sending">Мистер Бёрнс считает зарплату…</string>
+    <string name="plant_result">Охлаждено стержней: %1$d из %2$d</string>
+    <string name="plant_pay">Зарплата: %1$d $</string>
+    <string name="plant_burns_perfect">«Превосходно… Кто этот работник?» — мистер Бёрнс</string>
+    <string name="plant_burns_ok">Смена прошла без аварий. Можно и пончик съесть 🍩</string>
+    <string name="plant_burns_angry">Мистер Бёрнс недоволен: половина зарплаты. «Д’оу!»</string>
+    <string name="plant_again">Ещё смена</string>
+    <string name="plant_back">К жителю</string>
+    <string name="plant_shift_lost">Смена не найдена или устарела — начните заново</string>
+    <string name="plant_shift_invalid">Сервер не принял результат смены</string>
     <string name="casino_hint">Игра на внутриигровые деньги. Деньги на еду для семьи лучше не проигрывать 😉</string>
 </resources>

@@ -8,6 +8,9 @@ import ru.college.simpsonslife.api.BankRequest
 import ru.college.simpsonslife.api.BankResponse
 import ru.college.simpsonslife.api.CharacterRequest
 import ru.college.simpsonslife.api.GameStateDto
+import ru.college.simpsonslife.api.ShiftFinishRequest
+import ru.college.simpsonslife.api.ShiftFinishResponse
+import ru.college.simpsonslife.api.ShiftStartResponse
 import ru.college.simpsonslife.api.SpinRequest
 import ru.college.simpsonslife.api.SpinResponse
 import ru.college.simpsonslife.data.model.ActionResult
@@ -15,6 +18,9 @@ import ru.college.simpsonslife.data.model.BankOperation
 import ru.college.simpsonslife.data.model.BankResult
 import ru.college.simpsonslife.data.model.LOAN_LIMIT
 import ru.college.simpsonslife.data.model.MAX_CHARACTERS
+import ru.college.simpsonslife.data.model.PLANT_ROUNDS
+import ru.college.simpsonslife.data.model.PLANT_ROUND_MS
+import ru.college.simpsonslife.data.model.ShiftResult
 import ru.college.simpsonslife.data.model.SimAction
 import ru.college.simpsonslife.data.model.SpinOutcome
 import ru.college.simpsonslife.data.model.TICK_MS
@@ -132,6 +138,53 @@ class GameApiTest : ServerTestBase() {
         assertEquals(BankResult.SUCCESS, repay.result)
         assertEquals(0, repay.state.family!!.loan)
         assertEquals(BankResult.NO_LOAN, call(BankOperation.REPAY, 10).result)
+    }
+
+    @Test
+    fun plantShift_serverChecksTapsAndPays() = serverTest { client ->
+        val p = client.register("homer@mail.ru")
+        val s = client.state(p.token)
+        val homer = s.id("Гомер")
+        suspend fun start(id: Long) = client.postJson("/api/characters/$id/shift/start", "", p.token).body<ShiftStartResponse>()
+        suspend fun finish(shiftId: String, taps: List<Int?>, token: String = p.token) =
+            client.postJson("/api/shift/finish", ShiftFinishRequest(shiftId, taps), token).body<ShiftFinishResponse>()
+
+        assertEquals(ShiftResult.NOT_ALLOWED, start(s.id("Барт")).result)
+
+        val shift = start(homer)
+        assertEquals(ShiftResult.SUCCESS, shift.result)
+        assertEquals(PLANT_ROUNDS, shift.targets.size)
+        assertTrue(shift.targets.zipWithNext().none { (a, b) -> a == b })
+        val id = shift.shiftId!!
+
+        // Мгновенный ответ и мусор в нажатиях не принимаются
+        assertEquals(ShiftResult.INVALID, finish(id, shift.targets).result)
+        clock += PLANT_ROUNDS * PLANT_ROUND_MS
+        assertEquals(ShiftResult.INVALID, finish(id, listOf(99)).result)
+
+        // Чужой игрок закончить смену Гомера не может
+        val flanders = client.register("flanders@mail.ru")
+        assertEquals(ShiftResult.NOT_FOUND, finish(id, shift.targets, flanders.token).result)
+
+        val done = finish(id, shift.targets)
+        assertEquals(ShiftResult.SUCCESS, done.result)
+        assertEquals(PLANT_ROUNDS, done.hits)
+        assertEquals(140, done.pay)
+        assertEquals(440, done.state!!.family!!.money)
+        val energyBefore = s.characters.first { it.id == homer }.energy
+        assertEquals(energyBefore - 30, done.state!!.characters.first { it.id == homer }.energy)
+        assertEquals(16, done.state!!.family!!.hour)
+
+        // Одна смена — одна зарплата
+        assertEquals(ShiftResult.NOT_FOUND, finish(id, shift.targets).result)
+
+        // Плохая смена — половина ставки
+        val bad = start(homer)
+        clock += PLANT_ROUNDS * PLANT_ROUND_MS
+        assertEquals(40, finish(bad.shiftId!!, List(PLANT_ROUNDS) { null }).pay)
+
+        // Устал — на смену не пустят
+        assertEquals(ShiftResult.TOO_TIRED, start(homer).result)
     }
 
     @Test

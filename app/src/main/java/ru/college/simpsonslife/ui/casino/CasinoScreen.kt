@@ -52,6 +52,7 @@ import ru.college.simpsonslife.data.model.SlotSymbol
 import ru.college.simpsonslife.data.model.SpinOutcome
 import ru.college.simpsonslife.data.model.SpinResult
 import ru.college.simpsonslife.ui.appViewModel
+import ru.college.simpsonslife.ui.components.SoundToggle
 import ru.college.simpsonslife.ui.theme.CasinoBackground
 import ru.college.simpsonslife.ui.theme.CasinoPanel
 import ru.college.simpsonslife.ui.theme.DonutPink
@@ -66,7 +67,7 @@ import ru.college.simpsonslife.ui.theme.White
 @Composable
 fun CasinoScreen(onBack: () -> Unit) {
     val viewModel = appViewModel {
-        CasinoViewModel(it.gameRepository, it.authRepository)
+        CasinoViewModel(it.gameRepository, it.authRepository, it.audio)
     }
     val family by viewModel.family.collectAsState()
     val hasAccess by viewModel.hasAccess.collectAsState()
@@ -81,7 +82,8 @@ fun CasinoScreen(onBack: () -> Unit) {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
-                }
+                },
+                actions = { SoundToggle() }
             )
         }
     ) { innerPadding ->

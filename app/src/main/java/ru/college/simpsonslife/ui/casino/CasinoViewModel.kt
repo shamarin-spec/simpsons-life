@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.college.simpsonslife.api.FamilyDto
+import ru.college.simpsonslife.audio.GameAudio
+import ru.college.simpsonslife.audio.Sfx
+import ru.college.simpsonslife.data.model.SpinOutcome
 import ru.college.simpsonslife.data.model.CASINO_BETS
 import ru.college.simpsonslife.data.model.SlotSymbol
 import ru.college.simpsonslife.data.model.SpinResult
@@ -22,7 +25,8 @@ import ru.college.simpsonslife.data.repository.GameRepository
 // ViewModel казино: ставка, прокрутка барабанов (результат выбирает сервер), итог
 class CasinoViewModel(
     private val repository: GameRepository,
-    authRepository: AuthRepository
+    authRepository: AuthRepository,
+    private val audio: GameAudio
 ) : ViewModel() {
 
     val family: StateFlow<FamilyDto?> = repository.family
@@ -56,6 +60,7 @@ class CasinoViewModel(
         isSpinning = true
         lastResult = null
         networkError = false
+        audio.play(Sfx.SPIN)
         viewModelScope.launch {
             val started = System.currentTimeMillis()
             val result = repository.spin(bet)
@@ -65,6 +70,12 @@ class CasinoViewModel(
             lastResult = result
             networkError = result == null
             isSpinning = false
+            when (result?.outcome) {
+                SpinOutcome.JACKPOT -> audio.play(Sfx.JACKPOT)
+                SpinOutcome.PAIR -> audio.play(Sfx.COIN)
+                SpinOutcome.LOSS -> audio.play(Sfx.FAIL)
+                else -> audio.play(Sfx.MISS)
+            }
         }
     }
 

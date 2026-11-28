@@ -9,12 +9,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.Flow
+import ru.college.simpsonslife.audio.Music
 import ru.college.simpsonslife.ui.admin.AdminScreen
+import ru.college.simpsonslife.ui.components.ScreenMusic
 import ru.college.simpsonslife.ui.auth.LoginScreen
 import ru.college.simpsonslife.ui.bank.BankScreen
 import ru.college.simpsonslife.ui.casino.CasinoScreen
 import ru.college.simpsonslife.ui.character.CharacterScreen
 import ru.college.simpsonslife.ui.family.FamilyScreen
+import ru.college.simpsonslife.ui.plant.PlantScreen
 import ru.college.simpsonslife.ui.start.StartScreen
 
 // Экраны приложения и их маршруты
@@ -27,6 +30,9 @@ sealed class Screen(val route: String) {
     object Bank : Screen("bank")
     object Character : Screen("character/{$ARG_CHARACTER_ID}") {
         fun createRoute(characterId: Long) = "character/$characterId"
+    }
+    object Plant : Screen("plant/{$ARG_CHARACTER_ID}") {
+        fun createRoute(characterId: Long) = "plant/$characterId"
     }
 }
 
@@ -62,18 +68,22 @@ fun AppNavigation(
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Screen.Start.route) {
+            ScreenMusic(Music.MAIN)
             StartScreen(onLoggedIn = toHome, onLoggedOut = toLogin)
         }
 
         composable(Screen.Login.route) {
+            ScreenMusic(Music.MAIN)
             LoginScreen(onLoginSuccess = toHome)
         }
 
         composable(Screen.Admin.route) {
+            ScreenMusic(Music.MAIN)
             AdminScreen(onLogout = toLogin)
         }
 
         composable(Screen.Family.route) {
+            ScreenMusic(Music.MAIN)
             FamilyScreen(
                 onOpenCharacter = { id -> navController.navigate(Screen.Character.createRoute(id)) },
                 onOpenCasino = { navController.navigate(Screen.Casino.route) },
@@ -83,10 +93,12 @@ fun AppNavigation(
         }
 
         composable(Screen.Casino.route) {
+            ScreenMusic(Music.CASINO)
             CasinoScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Screen.Bank.route) {
+            ScreenMusic(Music.MAIN)
             BankScreen(onBack = { navController.popBackStack() })
         }
 
@@ -95,7 +107,21 @@ fun AppNavigation(
             arguments = listOf(navArgument(ARG_CHARACTER_ID) { type = NavType.LongType })
         ) { backStackEntry ->
             val characterId = backStackEntry.arguments?.getLong(ARG_CHARACTER_ID) ?: 0L
-            CharacterScreen(characterId = characterId, onBack = { navController.popBackStack() })
+            ScreenMusic(Music.MAIN)
+            CharacterScreen(
+                characterId = characterId,
+                onBack = { navController.popBackStack() },
+                onOpenPlant = { navController.navigate(Screen.Plant.createRoute(characterId)) }
+            )
+        }
+
+        composable(
+            route = Screen.Plant.route,
+            arguments = listOf(navArgument(ARG_CHARACTER_ID) { type = NavType.LongType })
+        ) { backStackEntry ->
+            val characterId = backStackEntry.arguments?.getLong(ARG_CHARACTER_ID) ?: 0L
+            ScreenMusic(Music.PLANT)
+            PlantScreen(characterId = characterId, onBack = { navController.popBackStack() })
         }
     }
 }

@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import ru.college.simpsonslife.R
 import ru.college.simpsonslife.api.CharacterDto
 import ru.college.simpsonslife.api.FamilyDto
+import ru.college.simpsonslife.audio.GameAudio
+import ru.college.simpsonslife.audio.Sfx
 import ru.college.simpsonslife.data.model.ActionResult
 import ru.college.simpsonslife.data.model.Role
 import ru.college.simpsonslife.data.model.SimAction
@@ -23,7 +25,8 @@ import ru.college.simpsonslife.data.repository.GameRepository
 // ViewModel экрана жителя: потребности, действия, редактирование и удаление
 class CharacterViewModel(
     private val characterId: Long,
-    private val repository: GameRepository
+    private val repository: GameRepository,
+    private val audio: GameAudio
 ) : ViewModel() {
 
     val character: StateFlow<CharacterDto?> = repository.character(characterId)
@@ -49,7 +52,15 @@ class CharacterViewModel(
         if (_busy.value) return
         _busy.value = true
         viewModelScope.launch {
-            val message = when (repository.performAction(characterId, action)) {
+            val result = repository.performAction(characterId, action)
+            audio.play(
+                when {
+                    result != ActionResult.SUCCESS -> Sfx.MISS
+                    action == SimAction.EAT -> Sfx.EAT
+                    else -> Sfx.POP
+                }
+            )
+            val message = when (result) {
                 ActionResult.SUCCESS -> action.resultMessage
                 ActionResult.NOT_ENOUGH_MONEY -> R.string.result_no_money
                 ActionResult.TOO_TIRED -> R.string.result_too_tired

@@ -66,7 +66,7 @@ import ru.college.simpsonslife.ui.theme.White
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BankScreen(onBack: () -> Unit) {
-    val viewModel = appViewModel { BankViewModel(it.gameRepository) }
+    val viewModel = appViewModel { BankViewModel(it.gameRepository, it.audio) }
     val family by viewModel.family.collectAsState()
 
     Scaffold(

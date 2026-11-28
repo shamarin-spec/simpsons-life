@@ -45,6 +45,7 @@ import ru.college.simpsonslife.api.CharacterRequest
 import ru.college.simpsonslife.api.CredentialsRequest
 import ru.college.simpsonslife.api.ErrorCode
 import ru.college.simpsonslife.api.GrantRequest
+import ru.college.simpsonslife.api.ShiftFinishRequest
 import ru.college.simpsonslife.api.SpinRequest
 import kotlin.time.Duration.Companion.minutes
 
@@ -160,6 +161,15 @@ private fun Route.playerRoutes(auth: AuthService, game: GameService) {
     post("/characters/{id}/action") {
         val (result, state) = game.performAction(call.user(), call.idParam(), call.receive<ActionRequest>().action)
         call.respond(ActionResponse(result, state))
+    }
+
+    // Миниигра «Смена на АЭС»
+    post("/characters/{id}/shift/start") {
+        call.respond(game.startShift(call.user(), call.idParam()))
+    }
+    post("/shift/finish") {
+        val r = call.receive<ShiftFinishRequest>()
+        call.respond(game.finishShift(call.user(), r.shiftId, r.taps))
     }
 
     post("/bank") {

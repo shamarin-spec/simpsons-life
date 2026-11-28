@@ -8,6 +8,8 @@ import ru.college.simpsonslife.api.ErrorCode
 import ru.college.simpsonslife.api.FamilyDto
 import ru.college.simpsonslife.api.GameStateDto
 import ru.college.simpsonslife.api.PlayerDto
+import ru.college.simpsonslife.api.ShiftFinishResponse
+import ru.college.simpsonslife.api.ShiftStartResponse
 import ru.college.simpsonslife.api.SpinResponse
 import ru.college.simpsonslife.data.model.ActionResult
 import ru.college.simpsonslife.data.model.BankOperation
@@ -19,7 +21,13 @@ import ru.college.simpsonslife.data.model.LOAN_RATE_PERCENT
 import ru.college.simpsonslife.data.model.MAX_BALANCE
 import ru.college.simpsonslife.data.model.MAX_CHARACTERS
 import ru.college.simpsonslife.data.model.OTHER_PER_HOUR
+import ru.college.simpsonslife.data.model.PLANT_MIN_DURATION_MS
+import ru.college.simpsonslife.data.model.PLANT_RODS
+import ru.college.simpsonslife.data.model.PLANT_ROUNDS
+import ru.college.simpsonslife.data.model.PLANT_ROUND_MS
+import ru.college.simpsonslife.data.model.PLANT_SHIFT_TTL_MS
 import ru.college.simpsonslife.data.model.Role
+import ru.college.simpsonslife.data.model.ShiftResult
 import ru.college.simpsonslife.data.model.SimAction
 import ru.college.simpsonslife.data.model.SlotSymbol
 import ru.college.simpsonslife.data.model.SpinOutcome
@@ -29,9 +37,12 @@ import ru.college.simpsonslife.data.model.clampNeed
 import ru.college.simpsonslife.data.model.isValidAmount
 import ru.college.simpsonslife.data.model.isValidCharacter
 import ru.college.simpsonslife.data.model.payoutFor
+import ru.college.simpsonslife.data.model.plantHits
+import ru.college.simpsonslife.data.model.plantPay
 import java.security.SecureRandom
 import java.sql.Connection
 import java.sql.ResultSet
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 import kotlin.random.asKotlinRandom
 
@@ -70,22 +81,92 @@ class GameService(
             character.energy < action.requiredEnergy -> ActionResult.TOO_TIRED
             family.money < action.cost -> ActionResult.NOT_ENOUGH_MONEY
             else -> {
-                update(
-                    "UPDATE characters SET hunger = ?, energy = ?, joy = ?, hygiene = ?, skill = ? WHERE id = ?",
-                    clampNeed(character.hunger + action.hunger),
-                    clampNeed(character.energy + action.energy),
-                    clampNeed(character.joy + action.joy),
-                    clampNeed(character.hygiene + action.hygiene),
-                    clampNeed(character.skill + action.skill),
-                    character.id
-                )
-                // Пока житель занят, у остальных членов семьи проходят те же часы
-                decay(user.id, exceptId = character.id, hours = action.hours)
-                advanceTime(user.id, family.hour, moneyDelta = action.income - action.cost, hours = action.hours)
+                applyAction(user.id, family, character, action, income = action.income)
                 ActionResult.SUCCESS
             }
         }
         result to loadState(user)
+    }
+
+    // --- Миниигра «Смена на АЭС» ---
+    // Начатые смены хранятся в памяти сервера: номер смены случайный (128 бит) и привязан к игроку и жителю.
+    // Перегревающиеся стержни выбирает сервер; итог считается по его списку, а не по словам клиента.
+
+    private class Shift(val userId: Long, val characterId: Long, val targets: List<Int>, val startedAt: Long)
+
+    private val shifts = ConcurrentHashMap<String, Shift>()
+    private val shiftIds = SecureRandom()
+
+    suspend fun startShift(user: SessionUser, characterId: Long): ShiftStartResponse = db.tx {
+        val character = characterOf(user.id, characterId)
+        val check = shiftCheck(character)
+        if (check != null) return@tx ShiftStartResponse(check)
+
+        // Старые смены этого игрока закрываем — одновременно идёт только одна
+        shifts.entries.removeIf { it.value.userId == user.id || now() - it.value.startedAt > PLANT_SHIFT_TTL_MS }
+        val targets = buildList {
+            repeat(PLANT_ROUNDS) {
+                // Один и тот же стержень два раунда подряд не перегревается
+                var rod = random.nextInt(PLANT_RODS)
+                while (rod == lastOrNull()) rod = random.nextInt(PLANT_RODS)
+                add(rod)
+            }
+        }
+        val id = ByteArray(16).also(shiftIds::nextBytes).joinToString("") { "%02x".format(it) }
+        shifts[id] = Shift(user.id, characterId, targets, now())
+        ShiftStartResponse(ShiftResult.SUCCESS, id, targets, PLANT_ROUND_MS)
+    }
+
+    suspend fun finishShift(user: SessionUser, shiftId: String, taps: List<Int?>): ShiftFinishResponse = db.tx {
+        val shift = shifts[shiftId]?.takeIf { it.userId == user.id }
+            ?: return@tx ShiftFinishResponse(ShiftResult.NOT_FOUND)
+        val elapsed = now() - shift.startedAt
+        when {
+            elapsed > PLANT_SHIFT_TTL_MS -> {
+                shifts.remove(shiftId)
+                return@tx ShiftFinishResponse(ShiftResult.NOT_FOUND)
+            }
+            // Смену нельзя «сыграть» быстрее, чем идут раунды; бракованный ответ смену не закрывает
+            elapsed < PLANT_MIN_DURATION_MS || taps.size > PLANT_ROUNDS || taps.any { it != null && it !in 0 until PLANT_RODS } ->
+                return@tx ShiftFinishResponse(ShiftResult.INVALID)
+        }
+        // Смена засчитывается один раз
+        if (shifts.remove(shiftId) == null) return@tx ShiftFinishResponse(ShiftResult.NOT_FOUND)
+
+        val family = lockFamily(user.id)
+        val character = characterOf(user.id, shift.characterId)
+        val check = if (family == null) ShiftResult.NOT_FOUND else shiftCheck(character)
+        if (check != null) return@tx ShiftFinishResponse(check, state = loadState(user))
+
+        val hits = plantHits(shift.targets, taps)
+        val pay = plantPay(hits)
+        applyAction(user.id, family!!, character!!, SimAction.WORK, income = pay)
+        log.info("Смена на АЭС: игрок id={}, охлаждено {}/{}, зарплата {} $", user.id, hits, PLANT_ROUNDS, pay)
+        ShiftFinishResponse(ShiftResult.SUCCESS, hits, pay, loadState(user))
+    }
+
+    // Те же правила, что у действия WORK: возраст и бодрость проверяются и в начале, и в конце смены
+    private fun shiftCheck(character: CharacterDto?): ShiftResult? = when {
+        character == null -> ShiftResult.NOT_FOUND
+        !SimAction.WORK.isAvailableFor(character.age) -> ShiftResult.NOT_ALLOWED
+        character.energy < SimAction.WORK.requiredEnergy -> ShiftResult.TOO_TIRED
+        else -> null
+    }
+
+    // Применить действие: потребности жителя, ход времени, деньги (income — доход вместо стандартного)
+    private fun Connection.applyAction(userId: Long, family: FamilyRow, character: CharacterDto, action: SimAction, income: Int) {
+        update(
+            "UPDATE characters SET hunger = ?, energy = ?, joy = ?, hygiene = ?, skill = ? WHERE id = ?",
+            clampNeed(character.hunger + action.hunger),
+            clampNeed(character.energy + action.energy),
+            clampNeed(character.joy + action.joy),
+            clampNeed(character.hygiene + action.hygiene),
+            clampNeed(character.skill + action.skill),
+            character.id
+        )
+        // Пока житель занят, у остальных членов семьи проходят те же часы
+        decay(userId, exceptId = character.id, hours = action.hours)
+        advanceTime(userId, family.hour, moneyDelta = income - action.cost, hours = action.hours)
     }
 
     suspend fun addCharacter(user: SessionUser, request: CharacterRequest): GameStateDto = db.tx {
