@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Базовая тема окна; всё оформление экранов задаётся в Compose (ui/theme/Theme.kt) -->
+    <style name="Theme.SimpsonsLife" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+    </style>
+</resources>

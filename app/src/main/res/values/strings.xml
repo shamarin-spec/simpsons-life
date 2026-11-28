@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Симпсоны: Жизнь</string>
+
+    <!-- Студент -->
+    <string name="student_title">Студент</string>
+    <string name="student_info">ФИО: Шамарин Кирилл Александрович\nГруппа: 354\nТема проекта: «Симпсоны»</string>
+    <string name="student_caption">Шамарин К. А., группа 354</string>
+
+    <!-- Экран входа -->
+    <string name="login_logo">🍩</string>
+    <string name="login_title">Симпсоны</string>
+    <string name="login_subtitle">Симулятор жизни в Спрингфилде</string>
+    <string name="login_header">Вход</string>
+    <string name="register_header">Регистрация</string>
+    <string name="field_email">Электронная почта</string>
+    <string name="field_password">Пароль (от 6 символов)</string>
+    <string name="btn_login">Войти</string>
+    <string name="btn_register">Создать семью</string>
+    <string name="switch_to_register">Нет аккаунта? Зарегистрироваться</string>
+    <string name="switch_to_login">Уже есть аккаунт? Войти</string>
+    <string name="error_empty_fields">Заполните все поля</string>
+    <string name="error_invalid_email">Неверный формат электронной почты</string>
+    <string name="error_short_password">Пароль должен быть не короче 6 символов</string>
+    <string name="error_user_exists">Пользователь с такой почтой уже существует</string>
+    <string name="error_wrong_credentials">Неверная почта или пароль</string>
+    <string name="error_locked">Слишком много неверных попыток. Повторите через %1$d с</string>
+    <string name="error_too_long">Слишком длинная почта или пароль</string>
+    <string name="error_network">Нет связи с сервером. Проверьте интернет — если сервер спал, он просыпается до минуты.</string>
+    <string name="error_server">Ошибка сервера, попробуйте позже</string>
+    <string name="error_too_many">Слишком много запросов, подождите минуту</string>
+    <string name="error_request">Не удалось выполнить — нет связи с сервером</string>
+
+    <!-- Сервер -->
+    <string name="start_connecting">Подключаемся к серверу Спрингфилда…\nПервый запуск после перерыва может занять до минуты.</string>
+    <string name="btn_retry">Повторить</string>
+    <string name="server_button">⚙ Сервер: %1$s</string>
+    <string name="server_title">Адрес сервера</string>
+    <string name="server_hint">Например https://simpsons-life.onrender.com</string>
+    <string name="field_server_url">Адрес</string>
+    <string name="error_server_url">Нужен адрес вида https://…</string>
+
+    <!-- Смена пароля -->
+    <string name="password_change_title">Смена пароля</string>
+    <string name="password_change_forced">Вы вошли со стартовым паролем. Чтобы аккаунт администратора не угнали, задайте свой пароль.</string>
+    <string name="field_current_password">Текущий пароль</string>
+    <string name="field_new_password">Новый пароль</string>
+    <string name="field_repeat_password">Повторите новый пароль</string>
+    <string name="error_new_password_short">Новый пароль — не короче %1$d символов</string>
+    <string name="error_passwords_differ">Пароли не совпадают</string>
+    <string name="error_current_password">Текущий пароль введён неверно</string>
+    <string name="error_password_same">Новый пароль совпадает со старым</string>
+    <string name="password_changed">Пароль изменён 🔒</string>
+
+    <!-- Семья по умолчанию -->
+    <string name="default_family_name">Семья Симпсонов</string>
+    <string name="name_homer">Гомер</string>
+    <string name="name_marge">Мардж</string>
+    <string name="name_bart">Барт</string>
+    <string name="name_lisa">Лиза</string>
+    <string name="name_maggie">Мэгги</string>
+
+    <!-- Роли -->
+    <string name="role_father">Папа</string>
+    <string name="role_mother">Мама</string>
+    <string name="role_son">Сын</string>
+    <string name="role_daughter">Дочь</string>
+    <string name="role_baby">Малыш</string>
+    <string name="role_grandpa">Дедушка</string>
+    <string name="role_other">Друг семьи</string>
+
+    <!-- Экран семьи -->
+    <string name="household_title">Дом на Вечнозелёной аллее, 742</string>
+    <string name="time_format">День %1$d · %2$02d:00</string>
+    <string name="money_format">💵 %1$d $</string>
+    <string name="btn_pause">⏸ Пауза</string>
+    <string name="btn_resume">▶ Продолжить</string>
+    <string name="paused_hint">Время остановлено</string>
+    <string name="running_hint">1 игровой час = 10 секунд</string>
+    <string name="alerts_format">Требуют внимания: %1$d</string>
+    <string name="alerts_none">Все довольны 😊</string>
+    <string name="family_empty">В доме никого нет. Нажмите «+», чтобы добавить жителя.</string>
+    <string name="age_format">%1$s · %2$s</string>
+    <plurals name="age_years">
+        <item quantity="one">%d год</item>
+        <item quantity="few">%d года</item>
+        <item quantity="many">%d лет</item>
+        <item quantity="other">%d лет</item>
+    </plurals>
+    <string name="cd_add_character">Добавить жителя</string>
+    <string name="cd_about">О студенте</string>
+    <string name="cd_logout">Выйти</string>
+    <string name="cd_delete">Удалить</string>
+    <string name="cd_edit">Редактировать</string>
+    <string name="cd_back">Назад</string>
+
+    <!-- Потребности -->
+    <string name="need_hunger">Сытость</string>
+    <string name="need_energy">Бодрость</string>
+    <string name="need_joy">Веселье</string>
+    <string name="need_hygiene">Гигиена</string>
+    <string name="need_skill">Навыки</string>
+    <string name="warning_hunger">Хочет есть!</string>
+    <string name="warning_energy">Валится с ног!</string>
+    <string name="warning_joy">Скучает!</string>
+    <string name="warning_hygiene">Пора в душ!</string>
+
+    <!-- Настроение -->
+    <string name="mood_title">Настроение</string>
+    <string name="mood_great">Отлично</string>
+    <string name="mood_ok">Нормально</string>
+    <string name="mood_bad">Плохо</string>
+    <string name="mood_awful">Ужасно</string>
+
+    <!-- Действия -->
+    <string name="actions_title">Чем заняться?</string>
+    <string name="hours_short">⏱%1$dч</string>
+    <string name="action_eat">Съесть пончик</string>
+    <string name="action_sleep">Поспать</string>
+    <string name="action_tv">Смотреть ТВ</string>
+    <string name="action_shower">Принять ванну</string>
+    <string name="action_play">Поиграть</string>
+    <string name="action_work">Смена на АЭС</string>
+    <string name="action_school">Пойти в школу</string>
+    <string name="result_eat">Ммм… пончик! 🍩</string>
+    <string name="result_sleep">Хорошо выспался 😴</string>
+    <string name="result_tv">Отличная серия «Щекотки и Царапки» 📺</string>
+    <string name="result_shower">Чистота и свежесть 🛁</string>
+    <string name="result_play">Было весело! 🧸</string>
+    <string name="result_work">Смена окончена, зарплата получена 💵</string>
+    <string name="result_school">Ещё один день в школе позади 📚</string>
+    <string name="result_no_money">Не хватает денег — нужно поработать</string>
+    <string name="result_too_tired">Слишком устал — сначала поспать</string>
+    <string name="result_not_allowed">Это действие не подходит по возрасту</string>
+    <string name="result_not_found">Житель не найден</string>
+
+    <!-- Диалоги -->
+    <string name="dialog_add_title">Новый житель</string>
+    <string name="dialog_edit_title">Редактировать жителя</string>
+    <string name="field_name">Имя</string>
+    <string name="field_age">Возраст</string>
+    <string name="field_role">Роль в семье</string>
+    <string name="error_name">Введите имя</string>
+    <string name="error_age">Возраст — число от 0 до 120</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="btn_ok">ОК</string>
+    <string name="btn_delete">Удалить</string>
+    <string name="dialog_delete_title">Удалить жителя?</string>
+    <string name="dialog_delete_text">%1$s покинет дом навсегда.</string>
+    <string name="dialog_logout_title">Выйти из аккаунта?</string>
+    <string name="dialog_logout_text">Прогресс семьи сохранён в базе данных.</string>
+    <string name="btn_logout">Выйти</string>
+
+    <!-- Администратор -->
+    <string name="admin_title">Панель администратора</string>
+    <string name="admin_subtitle">Доступ к казино выдаётся только подтверждённым игрокам</string>
+    <string name="admin_players_empty">Игроков пока нет</string>
+    <string name="admin_player_info">Жителей: %1$d · Бюджет: %2$s</string>
+    <string name="admin_no_family">—</string>
+    <string name="admin_casino_switch">Казино</string>
+    <string name="admin_verified">✅ Подтверждён</string>
+    <string name="admin_not_verified">Не подтверждён</string>
+    <string name="admin_badge">👮 Админ</string>
+    <string name="admin_logout_text">Вы выйдете из панели администратора.</string>
+    <string name="admin_player_bank">Вклад: %1$d $ · Долг: %2$d $</string>
+    <string name="admin_grant_button">💵 Выдать деньги</string>
+    <string name="admin_grant_title">Выдать деньги</string>
+    <string name="admin_grant_text">Сумма будет зачислена в бюджет семьи игрока %1$s.</string>
+    <string name="admin_grant_confirm">Выдать</string>
+    <string name="admin_grant_done">Выдано %1$d $ игроку %2$s</string>
+    <string name="admin_grant_failed">Не удалось выдать деньги</string>
+    <string name="admin_grant_limit">Слишком большая сумма: бюджет игрока превысит предел</string>
+    <string name="field_amount">Сумма, $</string>
+    <string name="error_amount">Введите сумму от 1 до %1$d</string>
+
+    <!-- Банк -->
+    <string name="bank_icon">🏦</string>
+    <string name="bank_title">Банк Спрингфилда</string>
+    <string name="household_bank">🏦 Вклад: %1$d $ · Долг: %2$d $</string>
+    <string name="bank_balance_title">Счёт семьи</string>
+    <string name="bank_cash">💵 Наличные</string>
+    <string name="bank_deposit">📈 Вклад</string>
+    <string name="bank_loan">💳 Долг по кредиту</string>
+    <string name="bank_amount_with_change">%1$d $ (%2$s%3$d $/день)</string>
+    <string name="bank_interest_hint">Проценты начисляются каждую игровую полночь</string>
+    <string name="bank_invest_title">📈 Инвестиции</string>
+    <string name="bank_invest_text">Вложите наличные на вклад — он растёт на %1$d%% за каждый игровой день. Снять можно в любой момент.</string>
+    <string name="bank_invest">Вложить</string>
+    <string name="bank_withdraw">Снять</string>
+    <string name="bank_loan_title">💳 Кредит</string>
+    <string name="bank_loan_text">Ставка %1$d%% в день, лимит долга %2$d $. Доступно сейчас: %3$d $.</string>
+    <string name="bank_borrow">Взять</string>
+    <string name="bank_repay">Погасить</string>
+    <string name="bank_done_invest">Вложено %1$d $ 📈</string>
+    <string name="bank_done_withdraw">Снято со вклада %1$d $</string>
+    <string name="bank_done_borrow">Получен кредит %1$d $</string>
+    <string name="bank_done_repay">Платёж по кредиту принят ✅</string>
+    <string name="bank_err_amount">Введите сумму больше нуля</string>
+    <string name="bank_err_money">Не хватает наличных</string>
+    <string name="bank_err_deposit">На вкладе меньше этой суммы</string>
+    <string name="bank_err_limit">Превышен лимит кредита</string>
+    <string name="bank_err_no_loan">У семьи нет долга</string>
+    <string name="bank_err_not_found">Счёт семьи не найден</string>
+    <string name="bank_hint">Долг растёт быстрее вклада — не затягивайте с погашением 😉</string>
+
+    <!-- Казино -->
+    <string name="casino_icon">🎰</string>
+    <string name="casino_title">Казино «Пончик»</string>
+    <string name="casino_subtitle">Ставки — из семейного бюджета</string>
+    <string name="casino_balance">Бюджет семьи: %1$d $</string>
+    <string name="casino_bet">Ставка</string>
+    <string name="casino_bet_value">%1$d $</string>
+    <string name="casino_spin">Крутить</string>
+    <string name="casino_spinning">Крутим…</string>
+    <string name="casino_jackpot">🎉 Три в ряд! Выигрыш %1$d $</string>
+    <string name="casino_pair">Пара — ставка возвращена</string>
+    <string name="casino_loss">Не повезло: −%1$d $</string>
+    <string name="casino_no_access">Доступ к казино закрыт. Обратитесь к администратору.</string>
+    <string name="casino_no_money">Не хватает денег на эту ставку</string>
+    <string name="casino_invalid_bet">Недопустимая ставка</string>
+    <string name="casino_paytable">Таблица выплат</string>
+    <string name="casino_paytable_row">%1$s%1$s%1$s — ×%2$d</string>
+    <string name="casino_paytable_pair">Любая пара — ставка возвращается</string>
+    <string name="casino_hint">Игра на внутриигровые деньги. Деньги на еду для семьи лучше не проигрывать 😉</string>
+</resources>

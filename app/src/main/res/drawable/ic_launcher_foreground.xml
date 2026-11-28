@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Иконка приложения: розовый пончик с посыпкой -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- тесто -->
+    <path
+        android:fillColor="@color/dough"
+        android:pathData="M24,54a30,30 0,1 0,60 0a30,30 0,1 0,-60 0z" />
+    <!-- глазурь -->
+    <path
+        android:fillColor="@color/donut_pink"
+        android:pathData="M28,54a26,26 0,1 0,52 0a26,26 0,1 0,-52 0z" />
+    <!-- дырка -->
+    <path
+        android:fillColor="@color/sky_blue"
+        android:pathData="M44,54a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+    <!-- посыпка -->
+    <path android:fillColor="@color/simpsons_yellow" android:pathData="M38,38h6v3h-6z" />
+    <path android:fillColor="@color/white" android:pathData="M62,34h3v6h-3z" />
+    <path android:fillColor="@color/deep_blue" android:pathData="M70,50h6v3h-6z" />
+    <path android:fillColor="@color/simpsons_yellow" android:pathData="M66,68h3v6h-3z" />
+    <path android:fillColor="@color/white" android:pathData="M40,66h6v3h-6z" />
+    <path android:fillColor="@color/deep_blue" android:pathData="M33,52h3v6h-3z" />
+    <path android:fillColor="@color/deep_blue" android:pathData="M51,73h6v3h-6z" />
+</vector>

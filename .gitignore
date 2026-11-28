@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/server/build
+/shared/build
+# Локальная база сервера (H2) — данные игроков и хэши паролей, в репозиторий не кладём
+/server/data
+.env
+/captures
+.externalNativeBuild
+.cxx

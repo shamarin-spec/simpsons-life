@@ -1,0 +1,19 @@
+# Blueprint для Render: бесплатный веб-сервис из Dockerfile.
+# Секреты (DATABASE_URL, ADMIN_PASSWORD) не хранятся в репозитории — Render спросит их при создании.
+services:
+  - type: web
+    name: simpsons-life
+    runtime: docker
+    plan: free
+    region: frankfurt          # тот же регион, что и база в Neon — меньше задержка
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL        # строка подключения из Neon (Connection string)
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@springfield.ru
+      - key: ADMIN_PASSWORD      # стартовый пароль админа — придумайте длинный
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"

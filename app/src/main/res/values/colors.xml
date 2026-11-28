@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Цветовая палитра проекта (те же значения продублированы в ui/theme/Color.kt для Compose) -->
+    <color name="simpsons_yellow">#FFFFD90F</color>
+    <color name="sky_blue">#FF70D1FE</color>
+    <color name="deep_blue">#FF1F4E9C</color>
+    <color name="donut_pink">#FFF47CB0</color>
+    <color name="dough">#FFE3A857</color>
+    <color name="cream">#FFFFF8E1</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

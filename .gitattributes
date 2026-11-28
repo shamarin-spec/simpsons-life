@@ -1,0 +1,4 @@
+# Скрипт gradlew запускается в Linux (Docker на Render) — только LF-переводы строк
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
